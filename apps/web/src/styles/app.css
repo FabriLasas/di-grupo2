@@ -6,6 +6,7 @@
 .top .logo { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 0 0 3px rgb(255 255 255 / .15); }
 .top .pickup { font-size: 12px; font-weight: 600; background: rgb(0 0 0 / .28); padding: 6px 12px; border-radius: 999px; }
 .top nav { margin-left: auto; display: flex; gap: 6px; }
+.top nav a, .top nav button { white-space: nowrap; }
 .top nav a, .top nav button { border: 0; background: rgb(0 0 0 / .28); color: var(--crema); font-size: 12.5px; font-weight: 600; text-decoration: none; padding: 8px 12px; border-radius: 999px; min-height: 36px; display: inline-flex; align-items: center; }
 .card { background: var(--crema); color: var(--bordo); border-radius: var(--radius); padding: 18px 16px 22px; box-shadow: 0 0 0 4px rgb(255 255 255 / .12); }
 .card > h1 { font-size: 44px; text-align: center; padding-bottom: 12px; border-bottom: 2px solid var(--bordo); margin-bottom: 14px; }
@@ -25,7 +26,10 @@
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px 10px; padding: 2px 4px; position: sticky; top: 0; background: var(--crema); z-index: 2; }
 .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; border: 2px solid var(--bordo); background: transparent; color: var(--bordo); font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 999px; text-transform: uppercase; min-height: 34px; }
-.chips button:hover { background: var(--bordo); color: var(--crema); }
+.chips button:hover, .chips button[aria-current="true"] { background: var(--bordo); color: var(--crema); }
+.chips button { transition: background-color .2s, color .2s; }
+/* la tira se corta a la derecha: un degradé avisa que hay más categorías */
+.chips { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
 .cat { scroll-margin-top: 56px; }
 .cat > h2 { font-size: 30px; margin: 14px 0 6px; }
 .item { padding: 10px 44px 10px 0; position: relative; }
@@ -47,9 +51,12 @@
 @keyframes bump { 40% { transform: scale(1.45); } }
 .cartbar .tot { flex: 1; font-weight: 700; font-size: 14.5px; }
 .cartbar .btn { display: inline-flex; align-items: center; text-decoration: none; min-height: 42px; }
-.cartbar .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.cartbar.empty { padding-top: 12px; padding-bottom: 12px; }
+.cartbar.empty .tot { font-weight: 600; }
 .flyer { position: fixed; left: 0; top: 0; z-index: 60; width: 22px; height: 22px; border-radius: 50%; background: var(--mostaza); box-shadow: 0 0 0 3px var(--bordo); pointer-events: none; }
-.peek { position: fixed; right: max(-14px, calc(50% - 300px)); bottom: 74px; width: 104px; height: 82px; color: var(--crema); z-index: 15; transform-origin: 80% 100%; animation: wobble 3.6s var(--ease) infinite; pointer-events: none; }
+/* la mascota se asoma en el margen a cuadros, al lado de la barra del pedido; si no entra entera (celular), no se muestra: tapaba el menú y los botones "+" */
+.peek { position: fixed; right: calc(50% - 280px - 132px); bottom: max(14px, env(safe-area-inset-bottom)); width: 104px; height: 82px; color: var(--crema); z-index: 15; transform-origin: 80% 100%; animation: wobble 3.6s var(--ease) infinite; pointer-events: none; }
+@media (max-width: 860px) { .peek { display: none; } }
 @keyframes wobble { 0%, 70%, 100% { rotate: 0deg; translate: 0 0; } 78% { rotate: -6deg; translate: 0 -6px; } 86% { rotate: 5deg; } }
 .scrim { position: fixed; inset: 0; z-index: 40; background: rgb(20 4 7 / .55); display: grid; align-items: end; justify-items: center; animation: fade .2s; }
 @keyframes fade { from { opacity: 0; } }
@@ -143,7 +150,10 @@ form.card .sum { padding: 4px 0; }
 .o-act .btn { display: inline-flex; justify-content: center; align-items: center; text-decoration: none; min-height: 42px; }
 
 /* ---------- Privacidad, pie y baja de cuenta ---------- */
-.foot { text-align: center; padding: 22px 0 6px; }
+.foot { text-align: center; padding: 22px 0 6px; display: grid; justify-items: center; gap: 10px; }
+.install-link { border: 2px solid rgb(255 255 255 / .35); background: none; color: var(--crema); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; min-height: 38px; }
+.install-link:hover { border-color: var(--crema); }
+.foot .install-ios { color: var(--crema); max-width: 34ch; margin: 0; }
 .foot a { color: var(--crema); opacity: .75; font-size: 12.5px; font-weight: 600; }
 .foot a:hover { opacity: 1; }
 .legal-note { margin-top: 14px; font-size: 12.5px; color: var(--suave); text-align: center; }
@@ -197,3 +207,9 @@ form.card .sum { padding: 4px 0; }
 .acc-ok { background: #DDF1E5; color: #1D6B41; font-weight: 600; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; }
 .acc-link { text-align: center; margin-top: 18px; }
 .acc-link a { color: var(--bordo); font-weight: 700; }
+
+/* encabezado en el celular: los botones de la cuenta junto al logo, la demora abajo */
+@media (max-width: 480px) {
+  .top { flex-wrap: wrap; row-gap: 8px; }
+  .top .pickup { order: 3; }
+}

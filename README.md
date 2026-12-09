@@ -31,6 +31,7 @@ npm run dev        # levanta API, web y app del local
 - Web del cliente: http://localhost:5173
 - App del local: http://localhost:5174, usuario `staff@fino.test`, clave `fino1234`. Con `admin@fino.test` (misma clave) aparece además la pestaña **Administración**: menú, horario, personal y ventas (cierre de caja, lo más vendido y exportar a Excel).
 - La app del local no imprime: el pedido se acepta en la app y se comanda en Maxirest, que imprime las comandas. Los botones "Reimprimir ticket" e "Imprimir cierre" están ocultos; se muestran compilando la app del local con `VITE_IMPRESION=1`.
+- Al compartir el link de la web (WhatsApp, Instagram) se ve la imagen `apps/web/public/compartir.png` con el título y la descripción. Esas apps necesitan la dirección completa: al compilar la web, `WEB_URL` tiene que ser el dominio real.
 
 ### Ingresar con Google (opcional)
 

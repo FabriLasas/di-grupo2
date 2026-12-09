@@ -7,9 +7,26 @@
     <!-- los links de email llevan un token: que no viaje como Referer a otros sitios -->
     <meta name="referrer" content="same-origin" />
     <title>FINO · Pedí y retirá</title>
-    <link rel="icon" type="image/png" href="/src/assets/logo.png" />
+    <meta name="description" content="Pedí tu hamburguesa de FINO desde el celular, pagá online o en el local y pasá a retirarla sin hacer fila." />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <!-- iPhone: al agregarla a la pantalla de inicio abre como app, con este nombre -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FINO" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- vista previa al compartir el link (WhatsApp, Instagram, Facebook, X). og:url y og:image los completa vite.config.js con WEB_URL -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="FINO" />
+    <meta property="og:title" content="FINO · Pedí y retirá" />
+    <meta property="og:description" content="Pedí tu hamburguesa desde el celular y pasá a retirarla sin hacer fila." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FINO · Pedí y retirá" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import logo from '../assets/logo.png'
+import { InstallApp } from './InstallApp.jsx'
 
 /** Fondo a cuadros con la cabecera de FINO. */
 export function Tablero({ children, pickup, nav }) {
@@ -12,7 +13,7 @@ export function Tablero({ children, pickup, nav }) {
           {nav && <nav aria-label="Cuenta">{nav}</nav>}
         </header>
         {children}
-        <footer className="foot"><Link to="/privacidad">Privacidad y cookies</Link></footer>
+        <footer className="foot"><InstallApp compact /><Link to="/privacidad">Privacidad y cookies</Link></footer>
       </div>
     </div>
   )

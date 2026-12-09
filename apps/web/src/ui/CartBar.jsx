@@ -14,10 +14,10 @@ export function CartBar({ countRef }) {
     prev.current = count
   }, [count, ref])
   return (
-    <section className="cartbar" role="region" aria-label="Tu pedido">
+    <section className={`cartbar${count ? '' : ' empty'}`} role="region" aria-label="Tu pedido">
       <span className="cnt" ref={ref} data-testid="count">{count}</span>
       <span className="tot">{count ? formatPrice(total) : 'Tu pedido está vacío'}</span>
-      <Link className="btn" to="/carrito" aria-disabled={!count}>Ver pedido</Link>
+      {count > 0 && <Link className="btn" to="/carrito">Ver pedido</Link>}
     </section>
   )
 }

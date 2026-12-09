@@ -60,6 +60,8 @@ test('Escape cierra la hoja sin agregar', async () => {
   await userEvent.keyboard('{Escape}')
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(within(bar()).getByText('Tu pedido está vacío')).toBeInTheDocument()
+  // vacío no muestra un botón que no hace nada
+  expect(within(bar()).queryByRole('link', { name: 'Ver pedido' })).toBeNull()
 })
 
 test('en el carrito, restar a cero quita la línea y muestra vacío', async () => {
