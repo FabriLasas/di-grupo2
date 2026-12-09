@@ -38,7 +38,7 @@ export async function sessionUser(prisma, token, secret) {
   const claims = verifySession(token, secret)
   if (!claims) return null
   const user = await prisma.user.findUnique({ where: { id: claims.sub } })
-  if (!user || (claims.v ?? 0) !== user.sesionVersion) return null
+  if (!user || !user.activo || (claims.v ?? 0) !== user.sesionVersion) return null
   return user
 }
 

@@ -8,7 +8,7 @@ import { HttpError } from '../lib/errors.js'
 export async function priceItems(prisma, items) {
   const productIds = [...new Set(items.map((i) => i.productId))]
   const extraIds = [...new Set(items.flatMap((i) => i.extras ?? []))]
-  const products = new Map((await prisma.product.findMany({ where: { id: { in: productIds } }, include: { variants: true } })).map((p) => [p.id, p]))
+  const products = new Map((await prisma.product.findMany({ where: { id: { in: productIds } }, include: { variants: { where: { activa: true } } } })).map((p) => [p.id, p]))
   const extras = new Map((await prisma.extra.findMany({ where: { id: { in: extraIds }, activo: true } })).map((e) => [e.id, e]))
 
   const unavailable = productIds.filter((id) => { const p = products.get(id); return !p || !p.activo || p.agotado })

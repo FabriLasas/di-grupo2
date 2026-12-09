@@ -6,7 +6,7 @@ import { errorHandler, notFound } from './lib/errors.js'
 import { createLimiters, sameOriginOnly } from './lib/security.js'
 import { createMailer } from './mail/index.js'
 import { authRoutes } from './auth/routes.js'
-import { adminRoutes } from './admin/routes.js'
+import { adminRoutes, staffProductRoutes } from './admin/routes.js'
 import { menuRoutes } from './menu/routes.js'
 import { orderRoutes } from './orders/routes.js'
 import { staffOrderRoutes } from './orders/staffRoutes.js'
@@ -37,6 +37,7 @@ export function createApp(rawDeps) {
   api.use('/menu', menuRoutes(deps))
   api.use('/store', storeRoutes(deps))
   api.use('/orders', orderRoutes(deps))
+  api.use('/staff/products', staffProductRoutes(deps))
   api.use('/staff/orders', staffRefundRoutes(deps))
   api.use('/staff/orders', staffOrderRoutes(deps))
   api.use('/payments', paymentRoutes(deps))

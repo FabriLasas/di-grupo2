@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { registerSchema, loginSchema, googleLoginSchema, phoneSchema, emailTokenSchema, forgotSchema, resetPasswordSchema } from '@fino/shared'
+import { registerSchema, loginSchema, googleLoginSchema, phoneSchema, emailTokenSchema, forgotSchema, resetPasswordSchema, changePasswordSchema } from '@fino/shared'
 import { HttpError, validate } from '../lib/errors.js'
 import { requireAuth } from './middleware.js'
 import { publicUser, hashPassword, checkPassword, setSessionCookie, clearSessionCookie } from './service.js'
@@ -42,6 +42,7 @@ export function authRoutes(deps) {
     if (!user || !(await checkPassword(req.body.password, user.passwordHash))) {
       throw new HttpError(401, 'credenciales_invalidas', 'Email o contraseña incorrectos.')
     }
+    if (!user.activo) throw new HttpError(403, 'cuenta_desactivada', 'Tu usuario está dado de baja. Hablá con el encargado del local.')
     setSessionCookie(res, user, config)
     res.json({ user: publicUser(user) })
   })
@@ -89,7 +90,7 @@ export function authRoutes(deps) {
   // Siempre responde lo mismo, exista o no la cuenta: así no sirve para averiguar qué emails están registrados.
   r.post('/forgot-password', deps.limits.mail, validate(forgotSchema), async (req, res) => {
     const user = await prisma.user.findUnique({ where: { email: req.body.email } })
-    if (user) {
+    if (user?.activo) {
       try {
         const token = await issueToken(prisma, user.id, 'recuperar_clave', clock.now())
         await deps.mailer.send({ to: user.email, ...resetPasswordMail({ nombre: user.nombre, url: `${config.webUrl}/recuperar?token=${token}` }) })
@@ -105,12 +106,26 @@ export function authRoutes(deps) {
     const userId = await consumeToken(prisma, req.body.token, 'recuperar_clave', clock.now())
     if (!userId) throw new HttpError(400, 'link_invalido', LINK_INVALIDO)
     const current = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
+    if (!current.activo) throw new HttpError(403, 'cuenta_desactivada', 'Tu usuario está dado de baja. Hablá con el encargado del local.')
     const user = await prisma.user.update({
       where: { id: userId },
       data: { passwordHash: await hashPassword(req.body.password), emailVerificadoEn: current.emailVerificadoEn ?? clock.now(), sesionVersion: { increment: 1 } },
     })
     setSessionCookie(res, user, config)
     res.json({ user: publicUser(user) })
+  })
+
+  // Cambiar la clave estando adentro: pide la actual, cierra las otras sesiones y deja abierta esta.
+  r.post('/password', requireAuth(deps), deps.limits.login, validate(changePasswordSchema), async (req, res) => {
+    const current = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } })
+    if (!current.passwordHash) throw new HttpError(400, 'cuenta_google', 'Tu cuenta entra con Google, no tiene clave.')
+    if (!(await checkPassword(req.body.actual, current.passwordHash))) throw new HttpError(400, 'clave_incorrecta', 'La clave actual no es correcta.')
+    const user = await prisma.user.update({
+      where: { id: current.id },
+      data: { passwordHash: await hashPassword(req.body.nueva), sesionVersion: { increment: 1 } },
+    })
+    setSessionCookie(res, user, config)
+    res.status(204).end()
   })
 
   r.post('/logout', (_req, res) => { clearSessionCookie(res, config); res.status(204).end() })

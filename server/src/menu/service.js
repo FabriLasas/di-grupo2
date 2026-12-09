@@ -3,7 +3,7 @@ export async function getMenu(prisma) {
   const cats = await prisma.category.findMany({
     where: { activa: true },
     orderBy: { orden: 'asc' },
-    include: { productos: { where: { activo: true }, orderBy: { orden: 'asc' }, include: { variants: { orderBy: { orden: 'asc' } } } } },
+    include: { productos: { where: { activo: true }, orderBy: { orden: 'asc' }, include: { variants: { where: { activa: true }, orderBy: { orden: 'asc' } } } } },
   })
   const extras = await prisma.extra.findMany({ where: { activo: true }, orderBy: { nombre: 'asc' } })
   return {

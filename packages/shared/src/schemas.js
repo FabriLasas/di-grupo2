@@ -23,6 +23,12 @@ export const emailTokenSchema = z.object({ token: z.string().min(20).max(200) })
 export const forgotSchema = z.object({ email: z.email().trim().toLowerCase() })
 export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), password: registerSchema.shape.password })
 
+/** Cambiar la clave desde la cuenta. */
+export const changePasswordSchema = z.object({
+  actual: z.string().min(1).max(100),
+  nueva: registerSchema.shape.password,
+}).refine((d) => d.actual !== d.nueva, { message: 'La clave nueva tiene que ser distinta de la actual.', path: ['nueva'] })
+
 /** Las cuentas creadas con Google completan el teléfono antes de pedir. */
 export const phoneSchema = z.object({
   telefono: registerSchema.shape.telefono,

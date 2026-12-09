@@ -53,6 +53,8 @@ model User {
   sesionVersion Int     @default(0)
   /// null = registrado con clave y todavía no confirmó el email
   emailVerificadoEn DateTime?
+  /// false = usuario del local dado de baja: no puede entrar y sus sesiones se cierran
+  activo       Boolean  @default(true)
   tokens       AuthToken[]
   rol          Rol      @default(cliente)
   creadoEn     DateTime @default(now())
@@ -112,6 +114,8 @@ model Variant {
   nombre     String
   precio     Int
   orden      Int         @default(0)
+  /// false = ya no se ofrece; se conserva porque la usan pedidos viejos
+  activa     Boolean     @default(true)
   items      OrderItem[]
 }
 
