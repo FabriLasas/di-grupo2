@@ -5,6 +5,7 @@ import { HttpError, validate } from '../lib/errors.js'
 import { requireAuth, requireRole } from '../auth/middleware.js'
 import { publicUser, hashPassword } from '../auth/service.js'
 import { getStoreStatus, getSettings } from '../store/service.js'
+import { reportRoutes } from '../reports/routes.js'
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Formato HH:MM')
 const horarioSchema = z.partialRecord(z.enum(['0', '1', '2', '3', '4', '5', '6']), z.array(z.tuple([hhmm, hhmm])).max(4))
@@ -56,6 +57,7 @@ export function adminRoutes(deps) {
   const { prisma } = deps
   const r = Router()
   r.use(requireAuth(deps), requireRole('admin'))
+  r.use('/reports', reportRoutes(deps))
 
   // ---------- Menú ----------
 

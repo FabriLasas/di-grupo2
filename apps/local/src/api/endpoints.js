@@ -37,3 +37,4 @@ export const createUser = (body) => apiFetch('/api/admin/users', { method: 'POST
 export const patchUser = (uid, body) => apiFetch(`/api/admin/users/${id(uid)}`, { method: 'PATCH', body })
 export const setUserPassword = (uid, password) => apiFetch(`/api/admin/users/${id(uid)}/password`, { method: 'POST', body: { password } })
 export const changeMyPassword = (actual, nueva) => apiFetch('/api/auth/password', { method: 'POST', body: { actual, nueva } })
+export const salesReport = ({ desde, hasta }) => apiFetch(`/api/admin/reports?${new URLSearchParams({ desde, hasta })}`)

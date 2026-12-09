@@ -190,9 +190,14 @@
 /* ---------- Impresión del ticket ---------- */
 .print-ticket { display: none; }
 @media print {
-  body { background: #fff; color: #000; }
-  .app > *:not(.print-ticket) { display: none !important; }
-  .print-ticket { display: block; font-family: var(--f-mono); font-size: 12px; width: 72mm; }
+  /* Se imprime solo el ticket, esté donde esté (comanda reimpresa o cierre de caja): lo demás se saca del
+     flujo y los contenedores del ticket pierden su alto, así no sale una hoja en blanco de más. */
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  #root *:not(:has(.print-ticket)):not(.print-ticket) { display: none !important; }
+  #root .print-ticket.print-ticket * { display: revert !important; }
+  #root *:has(.print-ticket) { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; background: none !important; box-shadow: none !important; }
+  .print-ticket { display: block; font-family: var(--f-mono); font-size: 12px; width: 72mm; color: #000; }
+  .print-ticket p { margin: 0 0 2px; }
 }
 
 @media (max-width: 1000px) {

@@ -29,7 +29,7 @@ npm run dev        # levanta API, web y app del local
 ```
 
 - Web del cliente: http://localhost:5173
-- App del local: http://localhost:5174, usuario `staff@fino.test`, clave `fino1234`. Con `admin@fino.test` (misma clave) aparece además la pestaña **Administración**: menú, horario y personal.
+- App del local: http://localhost:5174, usuario `staff@fino.test`, clave `fino1234`. Con `admin@fino.test` (misma clave) aparece además la pestaña **Administración**: menú, horario, personal y ventas (cierre de caja, lo más vendido y exportar a Excel).
 
 ### Ingresar con Google (opcional)
 
