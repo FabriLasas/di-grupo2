@@ -18,3 +18,6 @@ export const createOrder = (body) => apiFetch('/api/orders', { method: 'POST', b
 export const getOrder = (id) => apiFetch(`/api/orders/${encodeURIComponent(id)}`)
 export const myOrders = () => apiFetch('/api/orders/mine')
 export const cancelOrder = (id) => apiFetch(`/api/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+export const pushConfig = () => apiFetch('/api/push/config')
+export const pushSubscribe = (sub) => apiFetch('/api/push/subscribe', { method: 'POST', body: sub })
+export const pushUnsubscribe = (endpoint) => apiFetch('/api/push/unsubscribe', { method: 'POST', body: { endpoint } })

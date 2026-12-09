@@ -71,6 +71,7 @@ export async function getOrderFor(prisma, user, id) {
 
 import { transition } from './transition.js'
 import { refundOrder } from '../payments/refund.js'
+import { notifyCustomer } from '../notify/index.js'
 
 /**
  * Aplica un evento al pedido, avisa por tiempo real y, si corresponde, devuelve el pago.
@@ -84,5 +85,8 @@ export async function applyEvent(deps, { orderId, evento, actor = null, data = {
   const fresh = await deps.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE })
   const dto = toOrderDTO(fresh)
   deps.realtime.emitOrder(dto, evento === 'pago_aprobado' ? 'order:new' : 'order:updated')
+  // Email y notificación al celular sin hacer esperar al local (el envío puede tardar unos segundos).
+  const aviso = notifyCustomer(deps, { ...dto, clienteId: fresh.clienteId }, evento).catch((err) => console.error('Aviso al cliente:', err))
+  deps.onNotify?.(aviso)
   return dto
 }

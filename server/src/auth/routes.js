@@ -145,6 +145,7 @@ export function authRoutes(deps) {
     if (activo) throw new HttpError(409, 'pedido_en_curso', 'Tenés un pedido en curso. Podés eliminar tu cuenta cuando lo retires o se cancele.')
     await prisma.$transaction([
       prisma.authToken.deleteMany({ where: { userId: req.user.id } }),
+      prisma.pushSubscription.deleteMany({ where: { userId: req.user.id } }),
       prisma.user.update({
         where: { id: req.user.id },
         data: { nombre: 'Cuenta eliminada', email: `eliminada-${req.user.id}@fino.invalid`, telefono: '', passwordHash: null, googleId: null, emailVerificadoEn: null, sesionVersion: { increment: 1 } },

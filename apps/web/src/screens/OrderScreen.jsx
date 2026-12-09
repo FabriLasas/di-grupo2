@@ -5,6 +5,7 @@ import { getOrder, cancelOrder } from '../api/endpoints.js'
 import { connectSocket, subscribeOrder } from '../api/socket.js'
 import { useCart } from '../state/cart.jsx'
 import { Mascot } from '../ui/Mascot.jsx'
+import { PushOptIn } from '../ui/PushOptIn.jsx'
 
 const hhmm = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const STEP = { pendiente_pago: 1, por_aceptar: 1, en_cocina: 2, para_retirar: 3, entregado: 4, rechazado: 1, cancelado: 1, no_retirado: 3 }
@@ -85,6 +86,7 @@ export function OrderScreen() {
       <ol className="prog" aria-label="Progreso del pedido">
         {['Enviado', 'Aceptado', 'Listo', 'Retirado'].map((s, i) => <li key={s} data-done={i < step}><i /><span>{s}</span></li>)}
       </ol>
+      {['pendiente_pago', 'por_aceptar', 'en_cocina'].includes(order.estado) && <PushOptIn />}
       <p className="num">Pedido {order.numeroLabel} · {formatPrice(order.total)} · {order.metodoPago === 'mp' ? 'Mercado Pago' : order.detallePagoLocal === 'tarjeta' ? 'Tarjeta en el local' : 'Efectivo en el local'}</p>
       {paymentFailed(order) && <button className="btn block" type="button" onClick={retry}>Volver a intentar</button>}
       {canCancel && !confirming && <button className="btn ghost block" type="button" onClick={() => setConfirming(true)}>Cancelar pedido</button>}

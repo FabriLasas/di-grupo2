@@ -56,6 +56,7 @@ model User {
   /// false = usuario del local dado de baja: no puede entrar y sus sesiones se cierran
   activo       Boolean  @default(true)
   tokens       AuthToken[]
+  push         PushSubscription[]
   rol          Rol      @default(cliente)
   creadoEn     DateTime @default(now())
   pedidos      Order[]  @relation("cliente")
@@ -77,6 +78,19 @@ model AuthToken {
   creadoEn DateTime  @default(now())
 
   @@index([userId, tipo])
+}
+
+/// Un navegador/celular que aceptó recibir avisos de sus pedidos (Web Push).
+model PushSubscription {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint String   @unique
+  p256dh   String
+  auth     String
+  creadoEn DateTime @default(now())
+
+  @@index([userId])
 }
 
 enum TipoToken {

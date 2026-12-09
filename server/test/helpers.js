@@ -3,7 +3,7 @@ import { seed } from '../prisma/seed.js'
 
 export const prisma = new PrismaClient()
 
-const TABLES = ['AuthToken', 'OrderItemExtra', 'OrderItem', 'OrderEvent', 'OrderNote', 'Payment', 'Order', 'Variant', 'Product', 'Category', 'Extra', 'StoreSettings', 'User']
+const TABLES = ['PushSubscription', 'AuthToken', 'OrderItemExtra', 'OrderItem', 'OrderEvent', 'OrderNote', 'Payment', 'Order', 'Variant', 'Product', 'Category', 'Extra', 'StoreSettings', 'User']
 
 /** Vacía todas las tablas, reinicia secuencias y vuelve a sembrar. */
 export async function resetDb(db = prisma) {
@@ -38,9 +38,29 @@ export function makeMailer() {
   return m
 }
 
+/** Push falso: guarda lo que se mandaría. fail.set(endpoint, statusCode) simula un error del servicio. */
+export function makePusher() {
+  const p = {
+    publicKey: 'test-vapid-public-key',
+    sent: [],
+    fail: new Map(),
+    async send(sub, payload) {
+      const code = p.fail.get(sub.endpoint)
+      if (code) throw Object.assign(new Error(`push ${code}`), { statusCode: code })
+      p.sent.push({ endpoint: sub.endpoint, payload })
+    },
+  }
+  return p
+}
+
 export function makeTestApp(overrides = {}) {
+  const pending = []
   const deps = {
     prisma,
+    pusher: makePusher(),
+    onNotify: (p) => pending.push(p),
+    /** Espera a que terminen los avisos al cliente (email y push) disparados hasta ahora. */
+    settle: () => Promise.all(pending.splice(0)),
     mailer: makeMailer(),
     payments: createFakeGateway(),
     realtime: { emitOrder: vi.fn(), emitStore: vi.fn() },

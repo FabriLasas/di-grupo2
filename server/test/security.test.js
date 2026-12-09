@@ -22,6 +22,10 @@ test('en producción no arranca con secretos de ejemplo ni URLs sin https', () =
   const ok = { NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(48), SMTP_URL: 'smtps://u:p@smtp.example.com', MAIL_FROM: 'FINO <hola@fino.com>', PUBLIC_URL: 'https://api.fino.com', WEB_URL: 'https://fino.com', LOCAL_URL: 'https://local.fino.com', DATABASE_URL: 'postgresql://u:p@db.example.com:5432/fino?sslmode=require' }
   expect(configProblems(loadConfig(ok), ok)).toEqual([])
   expect(configProblems(loadConfig({ NODE_ENV: 'development' }), {})).toEqual([])
+  const halfPush = { ...ok, VAPID_PUBLIC_KEY: 'BPub' }
+  expect(configProblems(loadConfig(halfPush), halfPush).join(' ')).toMatch(/VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY van juntas/)
+  const noSubject = { ...ok, VAPID_PUBLIC_KEY: 'BPub', VAPID_PRIVATE_KEY: 'priv' }
+  expect(configProblems(loadConfig(noSubject), noSubject).join(' ')).toMatch(/VAPID_SUBJECT falta/)
 })
 
 test('la API manda cabeceras de seguridad', async () => {

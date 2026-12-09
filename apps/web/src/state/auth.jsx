@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import * as api from '../api/endpoints.js'
 import { PhoneScreen } from '../screens/PhoneScreen.jsx'
+import { disablePushHere } from '../lib/push.js'
 
 const Ctx = createContext(null)
 
@@ -25,8 +26,9 @@ export function AuthProvider({ children }) {
     register: async (body) => { const r = await api.register(body); setDeleted(false); setUser(r.user); return r.user },
     loginGoogle: async (credential) => { const r = await api.loginGoogle(credential); setDeleted(false); setUser(r.user); return r.user },
     savePhone: async (telefono) => { const r = await api.updateMe({ telefono }); setUser(r.user); return r.user },
-    logout: async () => { try { await api.logout() } finally { setUser(null) } },
-    deleteAccount: async () => { await api.deleteMe(); setDeleted(true); setUser(null) },
+    // antes de cerrar sesión se da de baja este navegador: en un celular compartido no le llegan avisos de otra cuenta
+    logout: async () => { await disablePushHere(); try { await api.logout() } finally { setUser(null) } },
+    deleteAccount: async () => { await api.deleteMe(); await disablePushHere({ tellServer: false }); setDeleted(true); setUser(null) },
     // el link puede abrirse sin sesión o con otra cuenta: sólo se actualiza si es el mismo usuario
     verifyEmail: async (token) => { const r = await api.verifyEmail(token); setUser((u) => (u && u.id === r.user.id ? r.user : u)); return r.user },
     resetPassword: async (token, password) => { const r = await api.resetPassword(token, password); setDeleted(false); setUser(r.user); return r.user },

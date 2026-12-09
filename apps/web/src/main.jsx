@@ -18,3 +18,6 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter><App /></BrowserRouter>
   </StrictMode>,
 )
+
+// Solo para mostrar los avisos de pedidos; no cachea nada.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})

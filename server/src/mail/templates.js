@@ -34,3 +34,38 @@ export function resetPasswordMail({ nombre, url }) {
     html: html({ title: 'Clave nueva', lines: [hola, 'Pediste cambiar la clave de tu cuenta de FINO.'], cta: 'Elegir clave nueva', url, foot }),
   }
 }
+
+// ---------- Avisos de pedidos ----------
+const ORDER_FOOT = 'Te mandamos este email porque hiciste un pedido en FINO.'
+
+export function orderAcceptedMail({ nombre, numero, hora, url }) {
+  const hola = `¡Hola, ${firstName(nombre)}!`
+  const linea = `Fino aceptó tu pedido ${numero}. Pasá a retirarlo a las ${hora}.`
+  return {
+    subject: `Tu pedido ${numero} se retira a las ${hora}`,
+    text: `${hola}\n\n${linea}\n\nSeguilo acá: ${url}\n\n${ORDER_FOOT}`,
+    html: html({ title: 'Pedido aceptado', lines: [hola, linea], cta: 'Ver mi pedido', url, foot: ORDER_FOOT }),
+  }
+}
+
+export function orderReadyMail({ nombre, numero, url, pagaEnLocal, total }) {
+  const hola = `¡Hola, ${firstName(nombre)}!`
+  const lineas = [hola, `Tu pedido ${numero} está listo. Mostrá el número en el mostrador.`]
+  if (pagaEnLocal) lineas.push(`Total a pagar al retirar: ${total}.`)
+  return {
+    subject: `Tu pedido ${numero} está listo`,
+    text: `${lineas.join('\n\n')}\n\n${url}\n\n${ORDER_FOOT}`,
+    html: html({ title: '¡Está listo!', lines: lineas, cta: 'Ver mi pedido', url, foot: ORDER_FOOT }),
+  }
+}
+
+export function orderRejectedMail({ nombre, numero, motivo, pagado, url }) {
+  const hola = `Hola, ${firstName(nombre)}.`
+  const lineas = [hola, `No pudimos tomar tu pedido ${numero}. ${motivo}`]
+  lineas.push(pagado ? 'Te devolvemos el pago a Mercado Pago; puede tardar unos minutos en verse.' : 'No se te cobró nada.')
+  return {
+    subject: `No pudimos tomar tu pedido ${numero}`,
+    text: `${lineas.join('\n\n')}\n\n${url}\n\n${ORDER_FOOT}`,
+    html: html({ title: 'Pedido no tomado', lines: lineas, cta: 'Ver mi pedido', url, foot: ORDER_FOOT }),
+  }
+}

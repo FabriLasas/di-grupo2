@@ -13,6 +13,10 @@ export function loadConfig(env = process.env) {
     // Emails (confirmar email y recuperar clave). Sin SMTP_URL se imprimen en la consola.
     smtpUrl: env.SMTP_URL || '',
     mailFrom: env.MAIL_FROM || 'FINO <no-responder@fino.local>',
+    // Notificaciones en el celular (Web Push). Sin claves VAPID no se ofrece el botón "Avisame".
+    vapidPublicKey: env.VAPID_PUBLIC_KEY || '',
+    vapidPrivateKey: env.VAPID_PRIVATE_KEY || '',
+    vapidSubject: env.VAPID_SUBJECT || 'mailto:no-responder@fino.local',
     mpAccessToken: env.MP_ACCESS_TOKEN || '',
     mpWebhookSecret: env.MP_WEBHOOK_SECRET || '',
     publicUrl: env.PUBLIC_URL || 'http://localhost:4000',
@@ -39,6 +43,8 @@ export function configProblems(config, env = process.env) {
   }
   if (!config.smtpUrl) p.push('SMTP_URL falta: sin eso no llegan los emails para confirmar la cuenta ni para recuperar la clave.')
   if (config.smtpUrl && !env.MAIL_FROM) p.push('MAIL_FROM falta: poné el remitente, por ejemplo "FINO <hola@tudominio.com>".')
+  if (!!config.vapidPublicKey !== !!config.vapidPrivateKey) p.push('VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY van juntas: generalas con `npx web-push generate-vapid-keys`.')
+  if (config.vapidPublicKey && !env.VAPID_SUBJECT) p.push('VAPID_SUBJECT falta: poné un contacto, por ejemplo "mailto:hola@tudominio.com".')
   if (config.mpAccessToken.startsWith('TEST-xxxx')) p.push('MP_ACCESS_TOKEN tiene el valor de ejemplo.')
   for (const k of ['publicUrl', 'webUrl', 'localUrl']) {
     if (!config[k].startsWith('https://')) p.push(`${k.replace('Url', '').toUpperCase()}_URL tiene que ser https:// en producción.`)

@@ -22,13 +22,14 @@ export function PrivacyScreen() {
       </ul>
 
       <h2>Para qué los usamos</h2>
-      <p>Para preparar tu pedido, avisarte cuándo está listo y llamarte si pasa algo con él. A tu email sólo te escribimos para confirmar tu cuenta o cuando pedís recuperar la clave. No los vendemos, no los usamos para publicidad y no te mandamos promociones.</p>
+      <p>Para preparar tu pedido, avisarte cuándo está listo y llamarte si pasa algo con él. A tu email te escribimos para confirmar tu cuenta, cuando pedís recuperar la clave y con los avisos de tus pedidos (aceptado, listo o no tomado), sólo si confirmaste el email. Si tocás "Avisame cuando esté listo", también te mandamos esos avisos como notificación a ese celular; se cortan al cerrar sesión o desde la configuración del navegador. No los vendemos, no los usamos para publicidad y no te mandamos promociones.</p>
 
       <h2>Con quién los compartimos</h2>
       <ul>
         <li><b>Mercado Pago</b>, si pagás online, para cobrar el pedido.</li>
         <li><b>Google</b>, sólo si elegís entrar con tu cuenta de Google.</li>
         <li>El proveedor que aloja nuestros servidores y el que envía nuestros emails, que no pueden usarlos para otra cosa.</li>
+        <li>Si activás los avisos en el celular, el servicio de notificaciones de tu navegador (Google, Apple, Mozilla o Microsoft) los entrega cifrados: no puede leer su contenido.</li>
       </ul>
 
       <h2>Cómo los protegemos</h2>

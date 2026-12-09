@@ -1,0 +1,15 @@
+{
+  "name": "FINO · Pedí y retirá",
+  "short_name": "FINO",
+  "description": "Pedí en FINO y pasá a retirar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#6E1C25",
+  "theme_color": "#6E1C25",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
