@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatPrice, jornadaDe, sumarDias, diaSemana } from '@fino/shared'
 import * as api from '../api/endpoints.js'
+import { printingEnabled } from '../lib/features.js'
 
 const money = formatPrice
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -91,7 +92,7 @@ export function SalesAdmin() {
       <section className="adm-sales-left" aria-label="Cierre de caja">
         {rep && !error ? <Receipt rep={rep} hoy={hoy} /> : <div className="adm-receipt is-empty" aria-busy={loading}>{error ? null : 'Cargando…'}</div>}
         <div className="adm-sales-acts">
-          <button type="button" className="adm-ghost" onClick={() => window.print()} disabled={!rep}>Imprimir cierre</button>
+          {printingEnabled() && <button type="button" className="adm-ghost" onClick={() => window.print()} disabled={!rep}>Imprimir cierre</button>}
           <a className="adm-dl" href={excel} download>Descargar Excel</a>
         </div>
       </section>
@@ -122,7 +123,7 @@ export function SalesAdmin() {
           </div>
         </>}
       </section>
-      {rep && !error && <PrintReceipt rep={rep} hoy={hoy} />}
+      {printingEnabled() && rep && !error && <PrintReceipt rep={rep} hoy={hoy} />}
     </div>
   )
 }

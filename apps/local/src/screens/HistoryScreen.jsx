@@ -3,6 +3,7 @@ import { formatPrice } from '@fino/shared'
 import * as api from '../api/endpoints.js'
 import { hhmm, businessDay, shiftDay } from '../lib/time.js'
 import { itemDetail } from '../ui/OrderCard.jsx'
+import { printingEnabled } from '../lib/features.js'
 
 const FILTERS = [['', 'Todos'], ['entregado', 'Entregados'], ['rechazado', 'Rechazados'], ['cancelado', 'Cancelados'], ['no_retirado', 'No retirados']]
 const ESTADO = { entregado: 'Entregado', rechazado: 'Rechazado', cancelado: 'Cancelado', no_retirado: 'No retirado' }
@@ -65,7 +66,7 @@ function Detail({ id, onToast, onChanged }) {
         {(o.eventos ?? []).map((e, n) => <li key={n}><time>{hhmm(e.creadoEn)}</time>{eventLabel(e)}</li>)}
       </ol>
       <div className="hact">
-        <button type="button" className="big-btn b-ready" onClick={() => window.print()}>Reimprimir ticket</button>
+        {printingEnabled() && <button type="button" className="big-btn b-ready" onClick={() => window.print()}>Reimprimir ticket</button>}
         {canRefund && !confirmRefund && <button type="button" className="big-btn b-ghost" onClick={() => setConfirmRefund(true)}>Devolver pago</button>}
         {canRefund && confirmRefund && (
           <div className="confirm"><p>¿Devolver el pago completo?</p><div><button type="button" className="big-btn b-ghost" onClick={() => setConfirmRefund(false)}>Volver</button><button type="button" className="big-btn b-ready" onClick={doRefund}>Sí, devolver {formatPrice(o.total)}</button></div></div>
@@ -78,11 +79,11 @@ function Detail({ id, onToast, onChanged }) {
           </div>
         )}
       </div>
-      <div className="print-ticket" aria-hidden="true">
+      {printingEnabled() && <div className="print-ticket" aria-hidden="true">
         <p>FINO · {o.numeroLabel}</p><p>{o.cliente.nombre} · {o.cliente.telefono}</p>
         {o.items.map((i, n) => <p key={n}>{i.cantidad}x {i.producto} {itemDetail(i)} {i.aclaracion ?? ''} {formatPrice(i.subtotal)}</p>)}
         <p>TOTAL {formatPrice(o.total)}</p>
-      </div>
+      </div>}
     </aside>
   )
 }

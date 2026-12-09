@@ -88,7 +88,18 @@ test('devolver pago pide confirmación', async () => {
   expect(await screen.findByRole('status')).toHaveTextContent('Devolución de $61.500 hecha para #0411.')
 })
 
-test('reimprimir abre la impresión', async () => {
+test('reimprimir está oculto: las comandas las imprime Maxirest', async () => {
+  mockApi(ROUTES)
+  renderApp('/', { clock: makeClock() })
+  await toHistory()
+  await userEvent.click(within(await screen.findByRole('table', { name: 'Pedidos' })).getByText('Ignacio Ferreyra'))
+  await screen.findByRole('list', { name: 'Línea de tiempo' })
+  expect(screen.queryByRole('button', { name: 'Reimprimir ticket' })).toBeNull()
+  expect(document.querySelector('.print-ticket')).toBeNull()
+})
+
+test('con VITE_IMPRESION=1 reimprimir abre la impresión', async () => {
+  vi.stubEnv('VITE_IMPRESION', '1')
   mockApi(ROUTES)
   window.print = vi.fn()
   renderApp('/', { clock: makeClock() })
@@ -96,6 +107,7 @@ test('reimprimir abre la impresión', async () => {
   await userEvent.click(within(await screen.findByRole('table', { name: 'Pedidos' })).getByText('Ignacio Ferreyra'))
   await userEvent.click(await screen.findByRole('button', { name: 'Reimprimir ticket' }))
   expect(window.print).toHaveBeenCalled()
+  vi.unstubAllEnvs()
 })
 
 test('cargar más pide la página 2 y suma filas', async () => {

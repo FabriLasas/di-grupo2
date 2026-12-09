@@ -60,6 +60,20 @@ test('el cierre del día: medios de pago, total y lo que no se cobró', async ()
   expect(screen.getByRole('heading', { level: 1, name: 'Martes 3' })).toBeInTheDocument()
   expect(reportCalls(calls)).toEqual([{ desde: '2026-11-03', hasta: '2026-11-03' }])
   expect(screen.getByRole('link', { name: 'Descargar Excel' })).toHaveAttribute('href', '/api/admin/reports/export.xlsx?desde=2026-11-03&hasta=2026-11-03')
+  // la impresión está oculta (el local usa Maxirest); el Excel queda
+  expect(screen.queryByRole('button', { name: 'Imprimir cierre' })).toBeNull()
+  expect(document.querySelector('.print-ticket')).toBeNull()
+})
+
+test('con VITE_IMPRESION=1 aparece "Imprimir cierre"', async () => {
+  vi.stubEnv('VITE_IMPRESION', '1')
+  window.print = vi.fn()
+  salesApi()
+  await openSales()
+  await userEvent.click(await screen.findByRole('button', { name: 'Imprimir cierre' }))
+  expect(window.print).toHaveBeenCalled()
+  expect(document.querySelector('.print-ticket')).toHaveTextContent('FINO - CIERRE DE CAJA')
+  vi.unstubAllEnvs()
 })
 
 test('a la 1 de la mañana "Hoy" sigue siendo la jornada que empezó el día anterior', async () => {
