@@ -19,3 +19,21 @@ export function getHistory(params) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
   return apiFetch(`/api/staff/orders/history?${qs}`)
 }
+
+// ---------- Administración (solo admin) ----------
+export const adminMenu = () => apiFetch('/api/admin/menu')
+export const createCategory = (body) => apiFetch('/api/admin/categories', { method: 'POST', body })
+export const patchCategory = (cid, body) => apiFetch(`/api/admin/categories/${id(cid)}`, { method: 'PATCH', body })
+export const createProduct = (body) => apiFetch('/api/admin/products', { method: 'POST', body })
+export const patchProduct = (pid, body) => apiFetch(`/api/admin/products/${id(pid)}`, { method: 'PATCH', body })
+export const createVariant = (pid, body) => apiFetch(`/api/admin/products/${id(pid)}/variants`, { method: 'POST', body })
+export const patchVariant = (vid, body) => apiFetch(`/api/admin/variants/${id(vid)}`, { method: 'PATCH', body })
+export const createExtra = (body) => apiFetch('/api/admin/extras', { method: 'POST', body })
+export const patchExtra = (eid, body) => apiFetch(`/api/admin/extras/${id(eid)}`, { method: 'PATCH', body })
+export const adminStore = () => apiFetch('/api/admin/store')
+export const patchAdminStore = (body) => apiFetch('/api/admin/store', { method: 'PATCH', body })
+export const adminUsers = () => apiFetch('/api/admin/users')
+export const createUser = (body) => apiFetch('/api/admin/users', { method: 'POST', body })
+export const patchUser = (uid, body) => apiFetch(`/api/admin/users/${id(uid)}`, { method: 'PATCH', body })
+export const setUserPassword = (uid, password) => apiFetch(`/api/admin/users/${id(uid)}/password`, { method: 'POST', body: { password } })
+export const changeMyPassword = (actual, nueva) => apiFetch('/api/auth/password', { method: 'POST', body: { actual, nueva } })

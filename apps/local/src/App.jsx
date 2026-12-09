@@ -8,6 +8,7 @@ import { createDinger, useWakeLock } from './state/alerts.js'
 import { LoginScreen } from './screens/LoginScreen.jsx'
 import { BoardScreen } from './screens/BoardScreen.jsx'
 import { HistoryScreen } from './screens/HistoryScreen.jsx'
+import { AdminScreen } from './screens/AdminScreen.jsx'
 import { TopBar } from './ui/TopBar.jsx'
 import { DetailSheet } from './ui/DetailSheet.jsx'
 import { Toast } from './ui/Toast.jsx'
@@ -18,7 +19,7 @@ const first = (n) => n.split(' ')[0]
 const GONE_MSG = { cancelado: 'El cliente canceló este pedido.', en_cocina: 'Otra persona ya aceptó este pedido.', rechazado: 'Otra persona rechazó este pedido.' }
 
 function Live({ clock, dinger, flash }) {
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   useWakeLock()
   const { state, dispatch, reload } = useBoard()
   const now = useNow(clock)
@@ -99,12 +100,12 @@ function Live({ clock, dinger, flash }) {
 
   return (
     <div className="app">
-      <TopBar tab={tab} onTab={setTab} active={active} query={query} onQuery={setQuery} delayMin={state.demoraMin} paused={state.paused} onTogglePause={togglePause} now={now} onLogout={logout} />
+      <TopBar tab={tab} onTab={setTab} active={active} query={query} onQuery={setQuery} delayMin={state.demoraMin} paused={state.paused} onTogglePause={togglePause} now={now} onLogout={logout} isAdmin={user?.rol === 'admin'} />
       {state.paused ? <p className="banner paused">Pedidos pausados. La web le avisa a los clientes que Fino no está tomando pedidos por unos minutos.</p> : <div />}
       {!state.online ? <p className="banner offline" role="alert">Sin conexión. Reintentando…</p> : <div />}
-      {tab === 'live'
-        ? <BoardScreen query={query} now={now} onOpen={setOpenId} cookActions={cookActions} readyActions={readyActions} alertNew={flash} />
-        : <HistoryScreen query={query} now={now} onToast={setToast} />}
+      {tab === 'live' && <BoardScreen query={query} now={now} onOpen={setOpenId} cookActions={cookActions} readyActions={readyActions} alertNew={flash} />}
+      {tab === 'hist' && <HistoryScreen query={query} now={now} onToast={setToast} />}
+      {tab === 'admin' && <AdminScreen me={user} onToast={setToast} />}
       {tab === 'live' && open && (
         <DetailSheet
           order={open} position={{ index: Math.max(idx, 0), total: Math.max(pending.length, 1) }} demoraMin={state.demoraMin} now={now} busy={busy} warning={warning}

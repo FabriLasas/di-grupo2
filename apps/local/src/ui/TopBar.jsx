@@ -1,15 +1,16 @@
 import logo from '../assets/logo.png'
 import { hhmm } from '../lib/time.js'
 
-export function TopBar({ tab, onTab, active = 0, query, onQuery, delayMin, paused, onTogglePause, now, onLogout }) {
+export function TopBar({ tab, onTab, active = 0, query, onQuery, delayMin, paused, onTogglePause, now, onLogout, isAdmin = false }) {
   return (
     <header className="bar">
       <img src={logo} alt="FINO" className="bar-logo" />
       <nav className="navt" aria-label="Secciones" role="tablist">
         <button role="tab" type="button" aria-selected={tab === 'live'} onClick={() => onTab('live')}>En curso <span>{active}</span></button>
         <button role="tab" type="button" aria-selected={tab === 'hist'} onClick={() => onTab('hist')}>Historial</button>
+        {isAdmin && <button role="tab" type="button" aria-selected={tab === 'admin'} onClick={() => onTab('admin')}>Administración</button>}
       </nav>
-      <div className="find">
+      <div className="find" hidden={tab === 'admin'}>
         <label htmlFor="q" className="sr">Buscar pedido</label>
         <input id="q" type="search" placeholder="Buscar #, nombre o teléfono" value={query} onChange={(e) => onQuery(e.target.value)} autoComplete="off" />
         {query && <button type="button" aria-label="Borrar búsqueda" onClick={() => onQuery('')}>✕</button>}
