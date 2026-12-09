@@ -1,5 +1,5 @@
 import { Server } from 'socket.io'
-import { COOKIE, verifySession } from '../auth/service.js'
+import { COOKIE, sessionUser } from '../auth/service.js'
 
 function readCookie(header = '', name) {
   for (const part of header.split(';')) {
@@ -16,11 +16,16 @@ function readCookie(header = '', name) {
 export function attachRealtime(httpServer, { prisma, config }) {
   const io = new Server(httpServer, { cors: { origin: [config.webUrl, config.localUrl], credentials: true } })
 
-  io.use((socket, next) => {
-    const claims = verifySession(readCookie(socket.handshake.headers.cookie, COOKIE), config.jwtSecret)
-    if (!claims) return next(new Error('no_autenticado'))
-    socket.data.user = { id: claims.sub, rol: claims.rol }
-    next()
+  io.use(async (socket, next) => {
+    try {
+      // rol y versión de sesión salen de la base: un staff dado de baja no vuelve a entrar a la sala del local
+      const user = await sessionUser(prisma, readCookie(socket.handshake.headers.cookie, COOKIE), config.jwtSecret)
+      if (!user) return next(new Error('no_autenticado'))
+      socket.data.user = { id: user.id, rol: user.rol }
+      next()
+    } catch {
+      next(new Error('no_autenticado'))
+    }
   })
 
   io.on('connection', (socket) => {

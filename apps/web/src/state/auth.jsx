@@ -1,12 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import * as api from '../api/endpoints.js'
+import { PhoneScreen } from '../screens/PhoneScreen.jsx'
 
 const Ctx = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  // true justo después de eliminar la cuenta: las pantallas protegidas mandan al menú, no a "Ingresar"
+  const [deleted, setDeleted] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -17,10 +20,17 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
-    login: async (body) => { const r = await api.login(body); setUser(r.user); return r.user },
-    register: async (body) => { const r = await api.register(body); setUser(r.user); return r.user },
+    deleted,
+    login: async (body) => { const r = await api.login(body); setDeleted(false); setUser(r.user); return r.user },
+    register: async (body) => { const r = await api.register(body); setDeleted(false); setUser(r.user); return r.user },
+    loginGoogle: async (credential) => { const r = await api.loginGoogle(credential); setDeleted(false); setUser(r.user); return r.user },
+    savePhone: async (telefono) => { const r = await api.updateMe({ telefono }); setUser(r.user); return r.user },
     logout: async () => { try { await api.logout() } finally { setUser(null) } },
-  }), [user, loading])
+    deleteAccount: async () => { await api.deleteMe(); setDeleted(true); setUser(null) },
+    // el link puede abrirse sin sesión o con otra cuenta: sólo se actualiza si es el mismo usuario
+    verifyEmail: async (token) => { const r = await api.verifyEmail(token); setUser((u) => (u && u.id === r.user.id ? r.user : u)); return r.user },
+    resetPassword: async (token, password) => { const r = await api.resetPassword(token, password); setDeleted(false); setUser(r.user); return r.user },
+  }), [user, loading, deleted])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
@@ -31,11 +41,13 @@ export function useAuth() {
   return v
 }
 
-/** Sin sesión, manda a /ingresar y vuelve a la ruta pedida. */
+/** Sin sesión, manda a /ingresar y vuelve a la ruta pedida. Sin teléfono (cuenta de Google), lo pide primero. */
 export function RequireAuth({ children }) {
-  const { user, loading } = useAuth()
+  const { user, loading, deleted } = useAuth()
   const loc = useLocation()
   if (loading) return <section className="card" aria-busy="true"><div className="skeleton" /></section>
+  if (!user && deleted) return <Navigate to="/" replace />
   if (!user) return <Navigate to={`/ingresar?volver=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
+  if (!user.telefono) return <PhoneScreen />
   return children
 }

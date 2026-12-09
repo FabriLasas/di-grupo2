@@ -3,7 +3,7 @@ import { seed } from '../prisma/seed.js'
 
 export const prisma = new PrismaClient()
 
-const TABLES = ['OrderItemExtra', 'OrderItem', 'OrderEvent', 'OrderNote', 'Payment', 'Order', 'Variant', 'Product', 'Category', 'Extra', 'StoreSettings', 'User']
+const TABLES = ['AuthToken', 'OrderItemExtra', 'OrderItem', 'OrderEvent', 'OrderNote', 'Payment', 'Order', 'Variant', 'Product', 'Category', 'Extra', 'StoreSettings', 'User']
 
 /** Vacía todas las tablas, reinicia secuencias y vuelve a sembrar. */
 export async function resetDb(db = prisma) {
@@ -23,9 +23,25 @@ export function makeClock(iso = '2026-11-03T21:14:00-03:00') {
   return { now: () => new Date(t), set: (d) => { t = new Date(d).getTime() }, advance: (ms) => { t += ms } }
 }
 
+/** Buzón falso: guarda los emails en vez de mandarlos. tokenFor(email, '/verificar') saca el token del link. */
+export function makeMailer() {
+  const m = {
+    sent: [],
+    async send(msg) { m.sent.push(msg) },
+    to(email) { return m.sent.filter((x) => x.to === email) },
+    tokenFor(email, path) {
+      const msg = m.to(email).at(-1)
+      const match = msg?.text.match(new RegExp(`${path}\\?token=([\\w-]+)`))
+      return match?.[1] ?? null
+    },
+  }
+  return m
+}
+
 export function makeTestApp(overrides = {}) {
   const deps = {
     prisma,
+    mailer: makeMailer(),
     payments: createFakeGateway(),
     realtime: { emitOrder: vi.fn(), emitStore: vi.fn() },
     clock: makeClock(),

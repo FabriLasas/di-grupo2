@@ -38,7 +38,8 @@ export function adminRoutes(deps) {
   r.post('/users', validate(staffUserSchema), async (req, res) => {
     const { nombre, email, telefono, password, rol } = req.body
     if (await prisma.user.findUnique({ where: { email } })) throw new HttpError(409, 'email_en_uso', 'Ya hay una cuenta con ese email.')
-    const user = await prisma.user.create({ data: { nombre, email, telefono, rol, passwordHash: await hashPassword(password) } })
+    // el admin da de alta al personal con su email: se toma como confirmado
+    const user = await prisma.user.create({ data: { nombre, email, telefono, rol, passwordHash: await hashPassword(password), emailVerificadoEn: deps.clock.now() } })
     res.status(201).json({ user: publicUser(user) })
   })
 

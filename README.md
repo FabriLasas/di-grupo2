@@ -16,7 +16,7 @@ Necesitás **Node.js 22** (https://nodejs.org) y **Docker Desktop** (https://www
 ```bash
 git clone https://github.com/FabriLasas/di-grupo2.git
 cd di-grupo2
-git checkout claude/intelligent-einstein-46hl5j
+git checkout produccion
 ```
 
 Copiá el archivo de configuración (en Windows: `copy .env.example .env`; en Mac/Linux: `cp .env.example .env`). Después:
@@ -31,6 +31,14 @@ npm run dev        # levanta API, web y app del local
 - Web del cliente: http://localhost:5173
 - App del local: http://localhost:5174, usuario `staff@fino.test`, clave `fino1234`
 
+### Ingresar con Google (opcional)
+
+1. En https://console.cloud.google.com/apis/credentials creá un **ID de cliente de OAuth** de tipo **Aplicación web** (si te lo pide, configurá antes la pantalla de consentimiento como "Externa").
+2. En **Orígenes autorizados de JavaScript** agregá `http://localhost:5173` y `http://localhost` (y en producción, el dominio de la web).
+3. Copiá el Client ID (termina en `.apps.googleusercontent.com`) en `GOOGLE_CLIENT_ID` del `.env` y reiniciá `npm run dev`.
+
+Sin esa variable el botón no aparece. Las cuentas nuevas de Google piden el teléfono antes del primer pedido; si el email ya tenía cuenta con clave, la cuenta pasa a entrar sólo con Google (se borra la clave y se cierran sus sesiones; ver `docs/SEGURIDAD.md`). El personal del local sigue entrando con email y contraseña.
+
 Para ver el tiempo real, abrí las dos en ventanas distintas, hacé un pedido en la web eligiendo **"Pagar al retirar"** y aceptalo en la app del local. Sin credenciales de Mercado Pago el pago online es simulado.
 
 ## Tests
@@ -42,6 +50,5 @@ npm test
 
 ## Documentación
 
+- Seguridad, cookies y datos personales: `docs/SEGURIDAD.md` (leerlo antes de publicar)
 - Diseño aprobado: `docs/design/propuestas-fino.html` (web, propuesta A) y `docs/design/detalle-pedido.html` (app del local)
-- Spec: `docs/superpowers/specs/2026-11-03-fino-takeaway-design.md`
-- Planes de implementación: `docs/superpowers/plans/`

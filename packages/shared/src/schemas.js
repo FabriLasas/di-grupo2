@@ -13,6 +13,21 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 })
 
+/** Credencial (ID token) que devuelve el botón "Continuar con Google". */
+export const googleLoginSchema = z.object({
+  credential: z.string().min(20).max(4096),
+})
+
+/** Token de un link mandado por email (confirmar email / recuperar clave). */
+export const emailTokenSchema = z.object({ token: z.string().min(20).max(200) })
+export const forgotSchema = z.object({ email: z.email().trim().toLowerCase() })
+export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), password: registerSchema.shape.password })
+
+/** Las cuentas creadas con Google completan el teléfono antes de pedir. */
+export const phoneSchema = z.object({
+  telefono: registerSchema.shape.telefono,
+})
+
 export const createOrderSchema = z.object({
   items: z.array(z.object({
     productId: z.string().min(1),

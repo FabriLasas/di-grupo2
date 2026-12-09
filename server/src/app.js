@@ -1,7 +1,10 @@
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
+import helmet from 'helmet'
 import { errorHandler, notFound } from './lib/errors.js'
+import { createLimiters, sameOriginOnly } from './lib/security.js'
+import { createMailer } from './mail/index.js'
 import { authRoutes } from './auth/routes.js'
 import { adminRoutes } from './admin/routes.js'
 import { menuRoutes } from './menu/routes.js'
@@ -13,11 +16,17 @@ import { storeRoutes, staffStoreRoutes } from './store/routes.js'
 /**
  * @param {{prisma: import('@prisma/client').PrismaClient, payments: object, realtime: {emitOrder: Function, emitStore: Function}, clock: {now: () => Date}, config: ReturnType<import('./config.js').loadConfig>}} deps
  */
-export function createApp(deps) {
+export function createApp(rawDeps) {
+  const deps = { ...rawDeps, limits: rawDeps.limits ?? createLimiters(rawDeps.config), mailer: rawDeps.mailer ?? createMailer(rawDeps.config) }
+  const origins = [deps.config.webUrl, deps.config.localUrl]
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', 1)
-  app.use(cors({ origin: [deps.config.webUrl, deps.config.localUrl], credentials: true }))
+  // Cabeceras de seguridad (HSTS, nosniff, frameguard, CSP para las respuestas de la API, etc.)
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }))
+  app.use(cors({ origin: origins, credentials: true }))
+  app.use(sameOriginOnly(origins))
+  app.use('/api', deps.limits.api)
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 

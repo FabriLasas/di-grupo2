@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { createOrderSchema } from '@fino/shared'
-import { validate } from '../lib/errors.js'
+import { HttpError, validate } from '../lib/errors.js'
 import { requireAuth } from '../auth/middleware.js'
 import { createOrder, getOrderFor, applyEvent } from './service.js'
 import { ORDER_INCLUDE, toOrderDTO } from './dto.js'
@@ -10,7 +10,9 @@ export function orderRoutes(deps) {
   const r = Router()
   r.use(requireAuth(deps))
 
-  r.post('/', validate(createOrderSchema), async (req, res) => {
+  r.post('/', deps.limits.orders, validate(createOrderSchema), async (req, res) => {
+    // El local necesita poder llamar al cliente (las cuentas de Google arrancan sin teléfono)
+    if (!req.user.telefono) throw new HttpError(409, 'falta_telefono', 'Agregá tu teléfono para hacer el pedido.')
     res.status(201).json(await createOrder(deps, req.user, req.body))
   })
 

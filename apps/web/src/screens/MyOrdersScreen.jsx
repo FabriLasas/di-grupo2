@@ -4,6 +4,42 @@ import { formatPrice } from '@fino/shared'
 import { myOrders } from '../api/endpoints.js'
 import { useStore } from '../state/store.jsx'
 import { useCart, unitPrice } from '../state/cart.jsx'
+import { useAuth } from '../state/auth.jsx'
+
+/** Zona para borrar la cuenta: pide confirmación antes de llamar a la API. */
+function DeleteAccount() {
+  const { deleteAccount } = useAuth()
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+
+  const go = async () => {
+    setBusy(true); setMsg(null)
+    try {
+      await deleteAccount() // RequireAuth manda al menú
+    } catch (err) {
+      setMsg(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="danger-zone">
+      {!confirm
+        ? <button type="button" className="link-btn" onClick={() => setConfirm(true)}>Eliminar mi cuenta</button>
+        : (
+          <div role="group" aria-label="Confirmar eliminación de la cuenta">
+            <p>Se borran tu nombre, email y teléfono y se cierra tu sesión en todos los dispositivos. No se puede deshacer.</p>
+            <div className="o-act">
+              <button type="button" className="btn ghost" onClick={() => { setConfirm(false); setMsg(null) }} disabled={busy}>Cancelar</button>
+              <button type="button" className="btn danger" onClick={go} disabled={busy}>{busy ? 'Eliminando…' : 'Sí, eliminar'}</button>
+            </div>
+          </div>
+        )}
+      {msg && <p className="form-err" role="alert">{msg}</p>}
+    </div>
+  )
+}
 
 const ESTADO = {
   pendiente_pago: 'Esperando el pago', por_aceptar: 'Esperando al local', en_cocina: 'En preparación', para_retirar: 'Listo para retirar',
@@ -69,6 +105,7 @@ export function MyOrdersScreen() {
           </article>
         ))}
       </div>
+      <DeleteAccount />
     </section>
   )
 }

@@ -14,13 +14,17 @@ import { AuthScreen } from './screens/AuthScreen.jsx'
 import { CheckoutScreen } from './screens/CheckoutScreen.jsx'
 import { OrderScreen } from './screens/OrderScreen.jsx'
 import { MyOrdersScreen } from './screens/MyOrdersScreen.jsx'
+import { PrivacyScreen } from './screens/PrivacyScreen.jsx'
+import { VerifyEmailScreen } from './screens/VerifyEmailScreen.jsx'
+import { RecoverScreen } from './screens/RecoverScreen.jsx'
+import { EmailBanner } from './ui/EmailBanner.jsx'
 
 function Page({ children, pickup }) {
   const { user, logout } = useAuth()
   const nav = user
     ? <><Link to="/mis-pedidos">Mis pedidos</Link><button type="button" onClick={logout}>Salir</button></>
     : <Link to="/ingresar">Ingresar</Link>
-  return <Tablero pickup={pickup} nav={nav}>{children}</Tablero>
+  return <Tablero pickup={pickup} nav={nav}><EmailBanner />{children}</Tablero>
 }
 
 function Home() {
@@ -54,6 +58,9 @@ export default function App({ redirect }) {
           <Routes>
             <Route path="/carrito" element={<Page><CartScreen /></Page>} />
             <Route path="/ingresar" element={<Page><AuthScreen /></Page>} />
+            <Route path="/privacidad" element={<Page><PrivacyScreen /></Page>} />
+            <Route path="/verificar" element={<Page><VerifyEmailScreen /></Page>} />
+            <Route path="/recuperar" element={<Page><RecoverScreen /></Page>} />
             <Route path="/checkout" element={<Page><RequireAuth><CheckoutScreen redirect={redirect} /></RequireAuth></Page>} />
             <Route path="/pedido/:id" element={<Page><RequireAuth><OrderScreen /></RequireAuth></Page>} />
             <Route path="/mis-pedidos" element={<Page><RequireAuth><MyOrdersScreen /></RequireAuth></Page>} />

@@ -16,7 +16,7 @@ export const MENU = {
   ],
   extras: [{ id: 'dfino', nombre: 'Dip Fino', precio: 2000 }, { id: 'dlula', nombre: 'Dip Lula', precio: 2000 }, { id: 'dranch', nombre: 'Dip Ranch', precio: 2000 }],
 }
-export const USER = { id: 'u1', nombre: 'Tomás Rodríguez', email: 'tomas@x.com', telefono: '1154328817', rol: 'cliente' }
+export const USER = { id: 'u1', nombre: 'Tomás Rodríguez', email: 'tomas@x.com', telefono: '1154328817', rol: 'cliente', emailVerificado: true }
 
 /**
  * Reemplaza fetch. routes: { 'GET /api/menu': (body) => [status, json] }.

@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../state/auth.jsx'
+import { GoogleButton } from '../ui/GoogleButton.jsx'
+import { PhoneScreen } from './PhoneScreen.jsx'
 
 const FIELD_MSG = {
   nombre: 'Escribí tu nombre y apellido.',
@@ -11,6 +13,9 @@ const FIELD_MSG = {
 const API_MSG = {
   credenciales_invalidas: 'Email o contraseña incorrectos.',
   email_en_uso: 'Ya hay una cuenta con ese email. Ingresá con tu contraseña.',
+  cuenta_google: 'Esa cuenta ingresa con Google. Usá el botón de Google.',
+  google_invalido: 'No pudimos validar tu cuenta de Google. Probá de nuevo.',
+  google_solo_clientes: 'El personal del local ingresa con email y contraseña.',
 }
 
 function Field({ id, label, type = 'text', value, onChange, error, autoComplete }) {
@@ -24,7 +29,7 @@ function Field({ id, label, type = 'text', value, onChange, error, autoComplete 
 }
 
 export function AuthScreen() {
-  const { login, register } = useAuth()
+  const { login, register, loginGoogle } = useAuth()
   const nav = useNavigate()
   const [params] = useSearchParams()
   const raw = params.get('volver') ?? ''
@@ -34,7 +39,23 @@ export function AuthScreen() {
   const [errors, setErrors] = useState({})
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [askPhone, setAskPhone] = useState(false)
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }))
+
+  const onGoogle = async (credential) => {
+    setBusy(true); setMsg(null); setErrors({})
+    try {
+      const u = await loginGoogle(credential)
+      if (u.telefono) nav(back, { replace: true })
+      else setAskPhone(true)
+    } catch (err) {
+      setMsg(API_MSG[err.code] ?? err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (askPhone) return <PhoneScreen onDone={() => nav(back, { replace: true })} />
 
   const submit = async (e) => {
     e.preventDefault()
@@ -61,6 +82,7 @@ export function AuthScreen() {
         <button type="button" role="tab" aria-selected={mode === 'register'} onClick={() => { setMode('register'); setMsg(null) }}>Crear cuenta</button>
       </div>
       <h1 className="h-sm">{mode === 'login' ? 'Ingresá para pedir' : 'Creá tu cuenta'}</h1>
+      <GoogleButton onCredential={onGoogle} text={mode === 'login' ? 'continue_with' : 'signup_with'} />
       <form className="form" onSubmit={submit} noValidate>
         {mode === 'register' && (
           <>
@@ -73,6 +95,8 @@ export function AuthScreen() {
         {msg && <p className="form-err" role="alert">{msg}</p>}
         <button className="btn block" type="submit" disabled={busy}>{busy ? 'Enviando…' : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}</button>
       </form>
+      {mode === 'login' && <p className="forgot"><Link to="/recuperar">¿Olvidaste tu contraseña?</Link></p>}
+      <p className="legal-note">Al continuar aceptás que usemos tus datos sólo para tus pedidos, como explica la <Link to="/privacidad">política de privacidad</Link>.</p>
     </section>
   )
 }

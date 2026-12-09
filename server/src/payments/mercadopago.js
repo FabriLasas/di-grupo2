@@ -1,6 +1,19 @@
 import { MercadoPagoConfig, Preference, Payment, PaymentRefund, WebhookSignatureValidator } from 'mercadopago'
 
 /**
+ * Lo único que se guarda del pago. La respuesta completa de Mercado Pago trae datos del pagador
+ * (email, DNI, nombre del titular, primeros y últimos dígitos de la tarjeta) que FINO no necesita.
+ */
+export function minimalPayment(p) {
+  return {
+    id: String(p.id), status: p.status, status_detail: p.status_detail ?? null,
+    transaction_amount: p.transaction_amount ?? null, currency_id: p.currency_id ?? null,
+    payment_method_id: p.payment_method_id ?? null, payment_type_id: p.payment_type_id ?? null, installments: p.installments ?? null,
+    date_created: p.date_created ?? null, date_approved: p.date_approved ?? null,
+  }
+}
+
+/**
  * Gateway real de Mercado Pago (Checkout Pro). Misma forma que createFakeGateway().
  * @param {{accessToken: string, webhookSecret: string, now?: () => number}} opts
  */
@@ -9,7 +22,7 @@ export function createMercadoPagoGateway({ accessToken, webhookSecret, now = Dat
   const preference = new Preference(client)
   const payment = new Payment(client)
   const refunds = new PaymentRefund(client)
-  const norm = (p) => ({ id: String(p.id), status: p.status, externalReference: p.external_reference, amount: Math.round(Number(p.transaction_amount)), raw: p })
+  const norm = (p) => ({ id: String(p.id), status: p.status, externalReference: p.external_reference, amount: Math.round(Number(p.transaction_amount)), raw: minimalPayment(p) })
 
   return {
     async createPreference({ order, notificationUrl, backUrl }) {

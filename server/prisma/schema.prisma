@@ -46,8 +46,14 @@ model User {
   id           String   @id @default(cuid())
   nombre       String
   email        String   @unique
-  telefono     String
-  passwordHash String
+  telefono     String   @default("")
+  passwordHash String?
+  googleId     String?  @unique
+  /// Se incrementa para cerrar todas las sesiones abiertas (cookies ya emitidas)
+  sesionVersion Int     @default(0)
+  /// null = registrado con clave y todavía no confirmó el email
+  emailVerificadoEn DateTime?
+  tokens       AuthToken[]
   rol          Rol      @default(cliente)
   creadoEn     DateTime @default(now())
   pedidos      Order[]  @relation("cliente")
@@ -56,6 +62,24 @@ model User {
   notas        OrderNote[]
 
   @@index([telefono])
+}
+
+/// Links de un solo uso que se mandan por email. Se guarda el hash SHA-256, nunca el token.
+model AuthToken {
+  id       String    @id @default(cuid())
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tipo     TipoToken
+  hash     String    @unique
+  vence    DateTime
+  creadoEn DateTime  @default(now())
+
+  @@index([userId, tipo])
+}
+
+enum TipoToken {
+  verificar_email
+  recuperar_clave
 }
 
 model Category {

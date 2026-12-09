@@ -12,6 +12,7 @@ export function Tablero({ children, pickup, nav }) {
           {nav && <nav aria-label="Cuenta">{nav}</nav>}
         </header>
         {children}
+        <footer className="foot"><Link to="/privacidad">Privacidad y cookies</Link></footer>
       </div>
     </div>
   )

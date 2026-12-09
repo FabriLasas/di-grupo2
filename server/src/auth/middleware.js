@@ -1,14 +1,12 @@
 import { HttpError } from '../lib/errors.js'
-import { COOKIE, verifySession } from './service.js'
+import { COOKIE, sessionUser, publicUser } from './service.js'
 
-/** Carga req.user desde la cookie. 401 si no hay sesión o el usuario ya no existe. */
+/** Carga req.user desde la cookie. 401 si no hay sesión, venció, el usuario ya no existe o se cerraron sus sesiones. */
 export function requireAuth({ prisma, config }) {
   return async (req, _res, next) => {
-    const claims = verifySession(req.cookies?.[COOKIE], config.jwtSecret)
-    if (!claims) return next(new HttpError(401, 'no_autenticado', 'Iniciá sesión para continuar.'))
-    const user = await prisma.user.findUnique({ where: { id: claims.sub } })
+    const user = await sessionUser(prisma, req.cookies?.[COOKIE], config.jwtSecret)
     if (!user) return next(new HttpError(401, 'no_autenticado', 'Iniciá sesión para continuar.'))
-    req.user = { id: user.id, rol: user.rol, nombre: user.nombre, email: user.email, telefono: user.telefono }
+    req.user = publicUser(user)
     next()
   }
 }
