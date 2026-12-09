@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../state/auth.jsx'
 import * as api from '../api/endpoints.js'
-import { InstallApp } from '../ui/InstallApp.jsx'
 
 /** Mi cuenta: corregir datos, cambiar (o crear) la clave, descargar los datos y eliminar la cuenta. */
 export function AccountScreen() {
@@ -12,7 +11,6 @@ export function AccountScreen() {
       <h1 className="h-sm">Mi cuenta</h1>
       <ProfileForm user={user} />
       <PasswordSection user={user} />
-      <InstallApp />
       <section className="acc-block" aria-labelledby="acc-datos">
         <h2 id="acc-datos">Tus datos personales</h2>
         <p className="hint">Un archivo con todo lo que guardamos de vos: tu cuenta y tus pedidos.</p>
