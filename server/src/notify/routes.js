@@ -19,7 +19,7 @@ export function pushRoutes(deps) {
   /** Clave pública VAPID para suscribirse; null = los avisos al celular no están configurados. */
   r.get('/config', (_req, res) => res.json({ publicKey: deps.pusher?.publicKey ?? null }))
 
-  r.post('/subscribe', requireAuth(deps), deps.limits.mail, validate(subscribeSchema), async (req, res) => {
+  r.post('/subscribe', requireAuth(deps), deps.limits.account, validate(subscribeSchema), async (req, res) => {
     if (!deps.pusher) throw new HttpError(503, 'push_no_configurado', 'Los avisos al celular no están disponibles.')
     if (req.user.rol !== 'cliente') throw new HttpError(403, 'sin_permiso', 'Los avisos son para clientes.')
     const { endpoint, keys } = req.body

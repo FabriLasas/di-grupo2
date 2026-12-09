@@ -1,7 +1,8 @@
 import { Router } from 'express'
-import { registerSchema, loginSchema, googleLoginSchema, phoneSchema, emailTokenSchema, forgotSchema, resetPasswordSchema, changePasswordSchema } from '@fino/shared'
+import { registerSchema, loginSchema, googleLoginSchema, updateMeSchema, emailTokenSchema, forgotSchema, resetPasswordSchema, changePasswordSchema } from '@fino/shared'
 import { HttpError, validate } from '../lib/errors.js'
 import { requireAuth } from './middleware.js'
+import { exportUserData } from './export.js'
 import { publicUser, hashPassword, checkPassword, setSessionCookie, clearSessionCookie } from './service.js'
 import { issueToken, consumeToken } from './tokens.js'
 import { verifyEmailMail, resetPasswordMail } from '../mail/templates.js'
@@ -132,9 +133,17 @@ export function authRoutes(deps) {
 
   r.get('/me', requireAuth(deps), (req, res) => res.json({ user: req.user }))
 
-  r.patch('/me', requireAuth(deps), validate(phoneSchema), async (req, res) => {
-    const user = await prisma.user.update({ where: { id: req.user.id }, data: { telefono: req.body.telefono } })
+  r.patch('/me', requireAuth(deps), validate(updateMeSchema), async (req, res) => {
+    const { nombre, telefono } = req.body
+    const user = await prisma.user.update({ where: { id: req.user.id }, data: { nombre, telefono } })
     res.json({ user: publicUser(user) })
+  })
+
+  // Derecho de acceso (Ley 25.326, art. 14): todo lo que guardamos de la persona, en un archivo.
+  r.get('/me/export', requireAuth(deps), deps.limits.account, async (req, res) => {
+    if (req.user.rol !== 'cliente') throw new HttpError(403, 'sin_permiso', 'La descarga de datos es para clientes.')
+    res.set({ 'Content-Disposition': 'attachment; filename="fino-mis-datos.json"', 'Cache-Control': 'no-store' })
+    res.json(await exportUserData(prisma, req.user.id, deps.clock.now()))
   })
 
   // Derecho de supresión (Ley 25.326): se borran los datos personales. Los pedidos quedan

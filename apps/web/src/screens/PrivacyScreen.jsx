@@ -47,7 +47,7 @@ export function PrivacyScreen() {
       <p>Mientras tengas tu cuenta. Si la eliminás, borramos tu nombre, email y teléfono; los pedidos quedan sin datos personales porque son registros de ventas.</p>
 
       <h2>Tus derechos</h2>
-      <p>Podés pedir ver, corregir o borrar tus datos. Para borrarlos tenés el botón <b>Eliminar mi cuenta</b> en <Link to="/mis-pedidos">Mis pedidos</Link>; para lo demás, pedíselo al personal del local.</p>
+      <p>Podés ver, corregir y borrar tus datos desde <Link to="/mi-cuenta">Mi cuenta</Link>: <b>Descargar mis datos</b> te da un archivo con todo lo que guardamos de vos, ahí mismo corregís tu nombre y teléfono, y <b>Eliminar mi cuenta</b> borra tus datos personales. Para cualquier otro pedido, escribinos.</p>
       <p className="small">El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley Nº 25.326. La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley Nº 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
     </article>
   )

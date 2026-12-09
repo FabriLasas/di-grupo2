@@ -5,7 +5,11 @@ export const COOKIE = 'fino_session'
 const STAFF_MS = 12 * 60 * 60 * 1000
 const CLIENT_MS = 30 * 24 * 60 * 60 * 1000
 
-export const publicUser = (u) => ({ id: u.id, nombre: u.nombre, email: u.email, telefono: u.telefono, rol: u.rol, emailVerificado: !!u.emailVerificadoEn })
+export const publicUser = (u) => ({
+  id: u.id, nombre: u.nombre, email: u.email, telefono: u.telefono, rol: u.rol, emailVerificado: !!u.emailVerificadoEn,
+  // para "Mi cuenta": si puede cambiar la clave o tiene que crearla (cuentas de Google)
+  tieneClave: !!u.passwordHash, conGoogle: !!u.googleId,
+})
 export const hashPassword = (p) => bcrypt.hash(p, 10)
 
 // Hash de una clave cualquiera: si el email no existe se compara igual contra esto,

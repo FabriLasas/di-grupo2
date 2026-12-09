@@ -26,6 +26,8 @@ export function AuthProvider({ children }) {
     register: async (body) => { const r = await api.register(body); setDeleted(false); setUser(r.user); return r.user },
     loginGoogle: async (credential) => { const r = await api.loginGoogle(credential); setDeleted(false); setUser(r.user); return r.user },
     savePhone: async (telefono) => { const r = await api.updateMe({ telefono }); setUser(r.user); return r.user },
+    updateProfile: async (body) => { const r = await api.updateMe(body); setUser(r.user); return r.user },
+    changePassword: (actual, nueva) => api.changePassword({ actual, nueva }),
     // antes de cerrar sesión se da de baja este navegador: en un celular compartido no le llegan avisos de otra cuenta
     logout: async () => { await disablePushHere(); try { await api.logout() } finally { setUser(null) } },
     deleteAccount: async () => { await api.deleteMe(); await disablePushHere({ tellServer: false }); setDeleted(true); setUser(null) },

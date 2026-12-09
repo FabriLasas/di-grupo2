@@ -19,7 +19,7 @@ test('eliminar la cuenta pide confirmación, llama a la API y vuelve al menú si
     'GET /api/orders/mine': () => [200, { orders: [] }],
     'DELETE /api/auth/me': () => [204, null],
   })
-  renderApp('/mis-pedidos')
+  renderApp('/mi-cuenta')
   await userEvent.click(await screen.findByRole('button', { name: 'Eliminar mi cuenta' }))
   expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
   await userEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
@@ -34,7 +34,7 @@ test('si hay un pedido en curso, explica por qué no se puede eliminar', async (
     'GET /api/orders/mine': () => [200, { orders: [] }],
     'DELETE /api/auth/me': () => [409, { error: { code: 'pedido_en_curso', message: 'Tenés un pedido en curso. Podés eliminar tu cuenta cuando lo retires o se cancele.' } }],
   })
-  renderApp('/mis-pedidos')
+  renderApp('/mi-cuenta')
   await userEvent.click(await screen.findByRole('button', { name: 'Eliminar mi cuenta' }))
   await userEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Tenés un pedido en curso')

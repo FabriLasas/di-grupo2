@@ -21,7 +21,7 @@ const noop = (_req, _res, next) => next()
 
 /** Límites de intentos (en memoria, por IP o por usuario). Apagados si config.rateLimit es false. */
 export function createLimiters(config) {
-  if (!config.rateLimit) return { api: noop, login: noop, signup: noop, orders: noop, mail: noop }
+  if (!config.rateLimit) return { api: noop, login: noop, signup: noop, orders: noop, mail: noop, account: noop }
   const base = { standardHeaders: 'draft-8', legacyHeaders: false }
   return {
     // tope general para cualquier ruta de la API
@@ -30,6 +30,12 @@ export function createLimiters(config) {
     login: rateLimit({ ...base, windowMs: 15 * 60_000, limit: 10, skipSuccessfulRequests: true, handler: tooMany('Demasiados intentos. Esperá 15 minutos y probá de nuevo.') }),
     // crear cuentas en masa
     signup: rateLimit({ ...base, windowMs: 60 * 60_000, limit: 20, handler: tooMany('Demasiadas cuentas creadas desde esta conexión. Probá más tarde.') }),
+    // acciones de la cuenta que no mandan emails (avisos al celular, descargar mis datos): 30 por hora por usuario
+    account: rateLimit({
+      ...base, windowMs: 60 * 60_000, limit: 30,
+      keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip),
+      handler: tooMany('Hiciste muchos cambios seguidos. Esperá un rato y probá de nuevo.'),
+    }),
     // usar la API para mandar emails en masa: 5 por hora (por usuario logueado o por IP)
     mail: rateLimit({
       ...base, windowMs: 60 * 60_000, limit: 5,

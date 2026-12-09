@@ -14,6 +14,7 @@ import { AuthScreen } from './screens/AuthScreen.jsx'
 import { CheckoutScreen } from './screens/CheckoutScreen.jsx'
 import { OrderScreen } from './screens/OrderScreen.jsx'
 import { MyOrdersScreen } from './screens/MyOrdersScreen.jsx'
+import { AccountScreen } from './screens/AccountScreen.jsx'
 import { PrivacyScreen } from './screens/PrivacyScreen.jsx'
 import { VerifyEmailScreen } from './screens/VerifyEmailScreen.jsx'
 import { RecoverScreen } from './screens/RecoverScreen.jsx'
@@ -22,7 +23,7 @@ import { EmailBanner } from './ui/EmailBanner.jsx'
 function Page({ children, pickup }) {
   const { user, logout } = useAuth()
   const nav = user
-    ? <><Link to="/mis-pedidos">Mis pedidos</Link><button type="button" onClick={logout}>Salir</button></>
+    ? <><Link to="/mis-pedidos">Mis pedidos</Link><Link to="/mi-cuenta">Mi cuenta</Link><button type="button" onClick={logout}>Salir</button></>
     : <Link to="/ingresar">Ingresar</Link>
   return <Tablero pickup={pickup} nav={nav}><EmailBanner />{children}</Tablero>
 }
@@ -64,6 +65,7 @@ export default function App({ redirect }) {
             <Route path="/checkout" element={<Page><RequireAuth><CheckoutScreen redirect={redirect} /></RequireAuth></Page>} />
             <Route path="/pedido/:id" element={<Page><RequireAuth><OrderScreen /></RequireAuth></Page>} />
             <Route path="/mis-pedidos" element={<Page><RequireAuth><MyOrdersScreen /></RequireAuth></Page>} />
+            <Route path="/mi-cuenta" element={<Page><RequireAuth><AccountScreen /></RequireAuth></Page>} />
             <Route path="*" element={<Home />} />
           </Routes>
         </CartProvider>

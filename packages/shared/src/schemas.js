@@ -34,6 +34,12 @@ export const phoneSchema = z.object({
   telefono: registerSchema.shape.telefono,
 })
 
+/** "Mi cuenta": corregir el nombre y/o el teléfono. */
+export const updateMeSchema = z.object({
+  nombre: registerSchema.shape.nombre.optional(),
+  telefono: registerSchema.shape.telefono.optional(),
+}).refine((d) => d.nombre !== undefined || d.telefono !== undefined, { message: 'No mandaste ningún cambio.' })
+
 export const createOrderSchema = z.object({
   items: z.array(z.object({
     productId: z.string().min(1),
