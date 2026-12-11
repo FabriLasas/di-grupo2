@@ -64,3 +64,15 @@ test('pedido inexistente muestra mensaje', async () => {
   renderApp('/pedido/nope')
   expect(await screen.findByText('No encontramos ese pedido.')).toBeInTheDocument()
 })
+
+test('muestra lo que se pidió, con tamaño, dips y aclaración', async () => {
+  const items = [
+    { ...ORDER.items[0], cantidad: 2, aclaracion: 'Sin pepinillos', subtotal: 29000 },
+    { ...ORDER.items[0], producto: 'Cheeseburger', variante: 'Doble', extras: ['Dip Fino'], sinTacc: true, aclaracion: null, subtotal: 15500 },
+  ]
+  mockApi({ ...ME, 'GET /api/orders/o1': () => [200, { order: { ...ORDER, items } }] })
+  renderApp('/pedido/o1')
+  const list = await screen.findByRole('list', { name: 'Lo que pediste' })
+  expect(list).toHaveTextContent('2×Fino“Sin pepinillos”$29.000')
+  expect(list).toHaveTextContent('1×CheeseburgerDoble, Dip Fino, Pan sin TACC$15.500')
+})

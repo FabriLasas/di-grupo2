@@ -87,6 +87,18 @@ export function OrderScreen() {
         {['Enviado', 'Aceptado', 'Listo', 'Retirado'].map((s, i) => <li key={s} data-done={i < step}><i /><span>{s}</span></li>)}
       </ol>
       {['pendiente_pago', 'por_aceptar', 'en_cocina'].includes(order.estado) && <PushOptIn />}
+      <ul className="ord-items" aria-label="Lo que pediste">
+        {order.items.map((i, n) => {
+          const detalle = [i.variante, ...i.extras, i.sinTacc && 'Pan sin TACC', i.aclaracion && `“${i.aclaracion}”`].filter(Boolean).join(', ')
+          return (
+            <li key={n}>
+              <span className="q">{i.cantidad}×</span>
+              <span className="nm"><b>{i.producto}</b>{detalle && <small>{detalle}</small>}</span>
+              <span className="pr">{formatPrice(i.subtotal)}</span>
+            </li>
+          )
+        })}
+      </ul>
       <p className="num">Pedido {order.numeroLabel} · {formatPrice(order.total)} · {order.metodoPago === 'mp' ? 'Mercado Pago' : order.detallePagoLocal === 'tarjeta' ? 'Tarjeta en el local' : 'Efectivo en el local'}</p>
       {paymentFailed(order) && <button className="btn block" type="button" onClick={retry}>Volver a intentar</button>}
       {canCancel && !confirming && <button className="btn ghost block" type="button" onClick={() => setConfirming(true)}>Cancelar pedido</button>}

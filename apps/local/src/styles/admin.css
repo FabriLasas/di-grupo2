@@ -26,7 +26,7 @@
 .adm-find:focus { outline: 2px solid var(--mostaza); }
 .adm-scroll { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--ink-4) transparent; }
 .adm-cat h3 { font-size: 19px; color: #F5A9B1; display: flex; align-items: baseline; gap: 6px; padding: 12px 8px 6px; }
-.adm-cat h3 small { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--on-dark-2); }
+.adm-cat h3 small { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--on-dark-2); }
 .adm-cat h3 span { margin-left: auto; font-family: var(--f-body); font-size: 12px; color: var(--on-dark-2); letter-spacing: 0; }
 .adm-it { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 0; background: none; color: var(--crema); font-weight: 600; font-size: 14.5px; text-align: left; min-height: 42px; }
 .adm-it:hover { background: rgb(255 255 255 / .04); }
@@ -86,7 +86,7 @@
 .pcard .ln span { font-family: var(--f-mono); color: var(--bordo); font-weight: 600; white-space: nowrap; }
 .pcard p { font-size: 12.5px; color: var(--suave); }
 .pcard .tags { display: flex; gap: 6px; }
-.pcard .tags span { font-size: 11px; font-weight: 700; color: #1D6B41; background: #DDF1E5; padding: 1px 7px; border-radius: 6px; }
+.pcard .tags span { font-size: 12px; font-weight: 700; color: #1D6B41; background: #DDF1E5; padding: 1px 7px; border-radius: 6px; }
 .pcard .tags span.ag { color: #8A1C14; background: #F9D7D3; }
 .pcard.out { opacity: .6; }
 .pcard .opts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
@@ -128,7 +128,7 @@
 .adm-days .slot { display: flex; align-items: center; gap: 6px; background: var(--ink-2); border: 1px solid var(--ink-3); border-radius: 12px; padding: 4px 6px 4px 8px; font-size: 13px; color: var(--on-dark-2); }
 .adm-days .slot input { height: 38px; border-radius: 8px; border: 1.5px solid var(--ink-4); background: var(--ink); color: var(--crema); padding: 0 8px; font-family: var(--f-mono); font-size: 14px; color-scheme: dark; }
 .adm-days .slot input:focus { outline: none; border-color: var(--mostaza); }
-.adm-days .slot small { color: var(--mostaza); font-size: 12px; }
+.adm-days .slot small { color: var(--mostaza); font-size: 13px; }
 .adm-days .x { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--ink-3); color: var(--on-dark-2); font-size: 12px; }
 .adm-days .day-acts { display: flex; gap: 10px; }
 
@@ -137,8 +137,8 @@
 .adm-people li.off { opacity: .7; }
 .adm-people .who b { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .adm-people .who small { display: block; font-size: 12.5px; color: var(--on-dark-2); overflow: hidden; text-overflow: ellipsis; }
-.adm-people .you { font-size: 11.5px; font-weight: 700; background: var(--mostaza); color: var(--ink); padding: 1px 8px; border-radius: 6px; }
-.adm-people .gone { font-size: 11.5px; font-weight: 700; background: var(--ink-4); color: var(--on-dark-2); padding: 1px 8px; border-radius: 6px; }
+.adm-people .you { font-size: 12.5px; font-weight: 700; background: var(--mostaza); color: var(--ink); padding: 1px 8px; border-radius: 6px; }
+.adm-people .gone { font-size: 12.5px; font-weight: 700; background: var(--ink-4); color: var(--on-dark-2); padding: 1px 8px; border-radius: 6px; }
 .adm-people .acts { display: flex; gap: 12px; justify-content: flex-end; }
 .linkish.danger { color: #F8C0BB; }
 .seg { display: inline-flex; background: var(--ink); border: 1px solid var(--ink-3); border-radius: 10px; padding: 3px; gap: 2px; }

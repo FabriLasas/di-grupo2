@@ -86,7 +86,7 @@ export function ProductSheet({ product, extras, onAdd, onClose }) {
             <button type="button" aria-label="Sumar uno" onClick={() => setCantidad((c) => Math.min(20, c + 1))}>+</button>
           </div>
           <button ref={addRef} type="button" className="btn grow" disabled={needsVariant && !variantId} onClick={submit}>
-            Agregar · {formatPrice(unit * cantidad)}
+            {needsVariant && !variantId ? 'Elegí un tamaño' : `Agregar · ${formatPrice(unit * cantidad)}`}
           </button>
         </div>
       </div>

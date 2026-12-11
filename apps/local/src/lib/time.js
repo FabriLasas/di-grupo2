@@ -19,6 +19,11 @@ export function ageState(creadoEn, now) {
 /** Cuenta regresiva a la hora de retiro: amarillo con 5 min o menos, rojo si ya pasó. */
 export function dueState(retiroEstimado, now) {
   const left = new Date(retiroEstimado).getTime() - now.getTime()
+  if (left <= -60 * MIN) {
+    // pasada la hora, los segundos no aportan: "Atrasado 1 h 05 min" en vez de "65:00"
+    const m = Math.floor(-left / MIN)
+    return { state: 'late', label: `Atrasado ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` }
+  }
   if (left < 0) return { state: 'late', label: `Atrasado ${mmss(left)}` }
   return { state: left <= 5 * MIN ? 'warn' : 'ok', label: `Faltan ${mmss(left)}` }
 }

@@ -30,10 +30,12 @@ test('producto con variantes abre la hoja y exige tamaño', async () => {
   renderApp('/')
   await userEvent.click(await screen.findByRole('button', { name: 'Agregar Cheeseburger' }))
   const dialog = screen.getByRole('dialog', { name: 'Cheeseburger' })
-  const add = within(dialog).getByRole('button', { name: /^Agregar/ })
+  // sin tamaño elegido el botón no agrega y dice qué falta
+  const add = within(dialog).getByRole('button', { name: 'Elegí un tamaño' })
   expect(add).toBeDisabled()
   await userEvent.click(within(dialog).getByRole('radio', { name: /Doble/ }))
   expect(add).toBeEnabled()
+  expect(add).toHaveAccessibleName(/^Agregar/)
   expect(add).toHaveTextContent('$13.500')
   await userEvent.click(add)
   expect(screen.queryByRole('dialog')).toBeNull()

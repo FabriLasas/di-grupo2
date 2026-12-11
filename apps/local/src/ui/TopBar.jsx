@@ -12,7 +12,7 @@ export function TopBar({ tab, onTab, active = 0, query, onQuery, delayMin, pause
       </nav>
       <div className="find" hidden={tab === 'admin'}>
         <label htmlFor="q" className="sr">Buscar pedido</label>
-        <input id="q" type="search" placeholder="Buscar #, nombre o teléfono" value={query} onChange={(e) => onQuery(e.target.value)} autoComplete="off" />
+        <input id="q" type="search" placeholder="Buscar pedido" title="Por número, nombre o teléfono" value={query} onChange={(e) => onQuery(e.target.value)} autoComplete="off" />
         {query && <button type="button" aria-label="Borrar búsqueda" onClick={() => onQuery('')}>✕</button>}
       </div>
       <div className="load">
